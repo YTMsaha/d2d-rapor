@@ -785,8 +785,8 @@ a.aramabtn{display:inline-block;background:#1e8e3e;color:#fff;border-radius:8px;
 <script>
 'use strict';
 /* ================= SABİTLER ================= */
-const APP_VERSION='1.4.2', APP_DATE='20.11.2026', BUILD_SUFFIX='-offline';
-const CHANGELOG=[{v:'1.4.2',t:'20.11.2026',n:[
+const APP_VERSION='1.5.0', APP_DATE='03.12.2026', BUILD_SUFFIX='-offline';
+const CHANGELOG=[{v:'1.5.0',t:'03.12.2026',n:['Bina altyapı seçenekleri yenilendi: Bilinmiyor, FTTH, FTTH İsteniyor, Bakır, Altyapı/Şebeke yok.','Eski kayıtlar otomatik çevrilir: Hazır → FTTH, Hazırlanacak → FTTH İsteniyor, Yok → Altyapı/Şebeke yok.','PY/Panel v2.9.6 ile birlikte kullanılmalıdır.']},{v:'1.4.2',t:'20.11.2026',n:[
  'İlçe listesine sabit "YÜREĞİR TM DIŞI" seçeneği eklendi (Yüreğir TM bölgesi dışındaki satışlar için). Seçilince mahalle boş kalır ve kapanır; pin her yerde işaretlenebilir. Özel ilçe listesi yüklense de bu seçenek listede kalır'
 ]},{v:'1.4.1',t:'18.11.2026',n:[
  'Numara penceresinde her ürün kutusunun yanında "Gerekmiyor" işareti: birkaç ürüne numara girip bir ikisi için "gerekmiyor" diyebilirsiniz. Sayaç (ör. 3/5) gerekmeyenleri saymaz',
@@ -871,7 +871,8 @@ const SONUCLAR=[{k:'satis',l:'Satış'},{k:'on_talep',l:'Ön talep'},{k:'teklif'
 const OPERATORLER=[{k:'tt',l:'Türk Telekom'},{k:'turkcell',l:'Turkcell Superonline'},{k:'vodafone',l:'Vodafone'},{k:'diger',l:'Diğer'},{k:'bilmiyor',l:'Bilmiyor'}];
 const IZIN=[{k:'sorulmadi',l:'Sorulmadı'},{k:'evet',l:'Evet, iletişim izni var'},{k:'hayir',l:'Hayır'}];
 const BINADURUM=[{k:'normal',l:'Normal (oturum var)'},{k:'insaat',l:'İnşaat halinde'},{k:'oturum_yok',l:'Oturum yok'}];
-const ALTYAPI=[{k:'bilinmiyor',l:'Bilinmiyor'},{k:'hazir',l:'Hazır'},{k:'hazirlanacak',l:'Hazırlanacak'},{k:'yok',l:'Yok'}];
+const ALTYAPI=[{k:'bilinmiyor',l:'Bilinmiyor'},{k:'ftth',l:'FTTH'},{k:'ftth_isteniyor',l:'FTTH İsteniyor'},{k:'bakir',l:'Bakır'},{k:'yok',l:'Altyapı/Şebeke yok'}];
+const ALTYAPI_ESKI={hazir:'ftth',hazirlanacak:'ftth_isteniyor'}; /* v1.5.0: eski altyapı anahtarları */
 const BANT={'250':'≤250 m','500':'≤500 m','1000':'≤1 km','asan':'>1 km','yok':'Konum yok'};
 const SAKLAMA_GUN=60, PAKET_GUN=7, YAKIN_BINA_M=60;
 const KARISTIR_ANAHTAR='yuregirtm'; // PY/Panel KVKK_ANAHTAR ile aynı
@@ -905,7 +906,7 @@ function enc(s){if(s==null||s==='')return s;if(typeof s!=='string')s=String(s);i
 function dec(s){if(typeof s!=='string'||!s.startsWith('~K~'))return s;try{const bin=atob(s.slice(3)),k=new TextEncoder().encode(KARISTIR_ANAHTAR),o=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)o[i]=bin.charCodeAt(i)^k[i%k.length];return new TextDecoder().decode(o);}catch(e){return s;}}
 function ziyaretMap(z,fn){const c=clone(z);c.ekNot=fn(c.ekNot);c.sonucMetni=fn(c.sonucMetni);(c.musteriler||[]).forEach(m=>{m.ad=fn(m.ad);m.tel=fn(m.tel);m.not=fn(m.not);if(m.siparisNo)m.siparisNo=fn(m.siparisNo);(m.urunler||[]).forEach(u=>{if(Array.isArray(u.nolar))u.nolar=u.nolar.map(v=>v?fn(v):v);});});(c.surumler||[]).forEach(e=>{if(e.oncekiSonuc)e.oncekiSonuc=fn(e.oncekiSonuc);});return c;}
 function randevuMap(r,fn){const c=clone(r);if(c.musteri){c.musteri.ad=fn(c.musteri.ad);c.musteri.tel=fn(c.musteri.tel);}c.adres=fn(c.adres);c.not=fn(c.not);if(c.konum&&c.konum.baglanti)c.konum.baglanti=fn(c.konum.baglanti);return c;}
-function binaMap(b,fn){const c=clone(b);if(c.yonetici){c.yonetici.ad=fn(c.yonetici.ad);c.yonetici.tel=fn(c.yonetici.tel);}return c;}
+function binaMap(b,fn){const c=clone(b);if(c.altyapi&&ALTYAPI_ESKI[c.altyapi])c.altyapi=ALTYAPI_ESKI[c.altyapi];if(c.yonetici){c.yonetici.ad=fn(c.yonetici.ad);c.yonetici.tel=fn(c.yonetici.tel);}return c;}
 
 /* Ürün / sonuç metinleri */
 function urunTxt(m){return (m.urunler||[]).map(u=>u.adet+' '+u.urun).join(' + ');}
