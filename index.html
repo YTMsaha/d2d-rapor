@@ -785,8 +785,8 @@ a.aramabtn{display:inline-block;background:#1e8e3e;color:#fff;border-radius:8px;
 <script>
 'use strict';
 /* ================= SABİTLER ================= */
-const APP_VERSION='1.5.0', APP_DATE='03.12.2026', BUILD_SUFFIX='-offline';
-const CHANGELOG=[{v:'1.5.0',t:'03.12.2026',n:['Bina altyapı seçenekleri yenilendi: Bilinmiyor, FTTH, FTTH İsteniyor, Bakır, Altyapı/Şebeke yok.','Eski kayıtlar otomatik çevrilir: Hazır → FTTH, Hazırlanacak → FTTH İsteniyor, Yok → Altyapı/Şebeke yok.','PY/Panel v2.9.6 ile birlikte kullanılmalıdır.']},{v:'1.4.2',t:'20.11.2026',n:[
+const APP_VERSION='1.5.1', APP_DATE='07.12.2026', BUILD_SUFFIX='-offline';
+const CHANGELOG=[{v:'1.5.1',t:'07.12.2026',n:['Yeni: "Rapordan seç" (ziyaret formunda Kayıtlı bina seç\'in yanında). Panel\'deki D2D Ziyaret Planlama\'dan gelen rapor bina listesinden ilçe, mahalle, sokak ve kapı no ile bina seçilir.','Rapordaki ad soluk olarak gösterilir ve Bina adına yazılır; yanlış ya da eksikse değiştirebilirsiniz. Adı olmayan tek daireli (BBK 1) binalarda "Müstakil <sokak> Sk No:<kapı>" önerilir. Listede yoksa eskisi gibi elle yazılır.','Seçilen binanın rapor bilgisi (UAVT, ES bina kodu, çizim ID, sokak/kapı) kayda eklenir; Panel bu binayı listede "ziyaret edildi" olarak gösterir.','Rapor listesi Ayarlar → Veri ve yedek → "Rapor bina listesi yükle" ya da Rapordan seç ekranından yüklenir. Panel\'de daha önce ziyaret edildiği görülen kayıtlarda "✓ ziyaret" işareti çıkar.','PY/Panel v2.9.9 ile birlikte kullanılmalıdır.']},{v:'1.5.0',t:'03.12.2026',n:['Bina altyapı seçenekleri yenilendi: Bilinmiyor, FTTH, FTTH İsteniyor, Bakır, Altyapı/Şebeke yok.','Eski kayıtlar otomatik çevrilir: Hazır → FTTH, Hazırlanacak → FTTH İsteniyor, Yok → Altyapı/Şebeke yok.','PY/Panel v2.9.6 ile birlikte kullanılmalıdır.']},{v:'1.4.2',t:'20.11.2026',n:[
  'İlçe listesine sabit "YÜREĞİR TM DIŞI" seçeneği eklendi (Yüreğir TM bölgesi dışındaki satışlar için). Seçilince mahalle boş kalır ve kapanır; pin her yerde işaretlenebilir. Özel ilçe listesi yüklense de bu seçenek listede kalır'
 ]},{v:'1.4.1',t:'18.11.2026',n:[
  'Numara penceresinde her ürün kutusunun yanında "Gerekmiyor" işareti: birkaç ürüne numara girip bir ikisi için "gerekmiyor" diyebilirsiniz. Sayaç (ör. 3/5) gerekmeyenleri saymaz',
@@ -1078,6 +1078,27 @@ function numaraGereken(m){if(m.numaraYok)return 0;if(!(m.urunler||[]).length)ret
 function numaraOzetTxt(m){if(!(m.urunler||[]).length)return String(m.siparisNo||'').trim();const c=numaraNormalize(clone(m));return numaraKutulari(c).map(b=>{const v=String(c.urunler[b.j].nolar[b.k]||'').trim();return v?b.etiket+': '+v:c.urunler[b.j].noYok[b.k]?b.etiket+': gerekmiyor':'';}).filter(Boolean).join(' · ');}
 /* Düzeltme tanımı (PY/Panel d2dDuzeltme ile aynı): surum > tamamSurum. v1.3.0 ve öncesinde iptal + geri alma tamamSurum'u artırmıyordu; o eski kayıtlarda (neden alanı olmayan iptalGeriAlindi girdisi) 2 sürüm düşülür */
 function duzeltmeMi(z){if(!z||z.iptal)return false;let ek=0;(z.surumler||[]).forEach(s=>{if(s&&s.iptalGeriAlindi&&!s.neden)ek+=2;});return (z.surum||1)-ek>(z.tamamSurum||1);}
+/* v1.5.1: Panel 'D2D Ziyaret Planlama' rapor bina listesi (sema d2d-rapor-binalar). Kayıt alanları: r kimlik, t 'b' bina | 'y' sokak seviyesi, il, m, s (sokak), k (kapı), a (rapordaki ad), u UAVT, e ES bina kodu, c çizim id, bbk, zd/zs Panel'deki ziyaret işareti */
+function raporOku(j){
+  if(!j||j.sema!=='d2d-rapor-binalar'||!Array.isArray(j.binalar))throw new Error('Bu bir rapor bina listesi değil (Panel → D2D Ziyaret Planlama → json indir)');
+  const binalar=j.binalar.filter(x=>x&&x.r);
+  return {baslik:j.baslik||'',olusturma:j.olusturma||'',listeTarihi:j.listeTarihi||'',tur:j.tur||'',binalar};
+}
+function raporAdresTxt(x){if(!x)return '';const s=x.s?(/^\d+$/.test(x.s)?x.s+' Sk':x.s):'';return x.t==='y'?(s||'?')+' (sokak seviyesi)':[s,x.k?'No:'+x.k:''].filter(Boolean).join(' ')||'(adres yok)';}
+function raporVarsayilanAd(x){
+  if(!x||x.t==='y')return '';
+  if(x.a)return String(x.a).replace(/\s+/g,' ').trim();
+  if(x.k&&x.s&&(+x.bbk||0)<=1)return 'Müstakil '+(/^\d+$/.test(x.s)?x.s+' Sk':x.s)+' No:'+x.k;
+  return '';
+}
+function raporRef(x,listeTarihi){const o={r:x.r,t:x.t||'b'};['u','e','c','s','k','a'].forEach(k=>{if(x[k])o[k]=String(x[k]);});if(listeTarihi)o.lt=listeTarihi;return o;}
+function raporKapiSayi(k){const m=String(k||'').match(/^\d+/);return m?+m[0]:1e9;}
+function raporSuz(list,il,m,s,q){
+  q=trLower((q||'').trim());
+  return (list||[]).filter(x=>(x.il||'')===(il||'')&&(x.m||'')===(m||'')&&(!s||(x.s||'')===s)&&(!q||trLower([x.s,x.k,x.a,x.u].join(' ')).includes(q)))
+   .sort((a,b)=>(a.s||'').localeCompare(b.s||'','tr',{numeric:true})||((a.t==='y'?0:1)-(b.t==='y'?0:1))||raporKapiSayi(a.k)-raporKapiSayi(b.k)||(a.k||'').localeCompare(b.k||'','tr'));
+}
+function raporBagliBina(binalar,x){return (binalar||[]).find(b=>b.rapor&&(b.rapor.r===x.r||(x.u&&b.rapor.u&&String(b.rapor.u)===String(x.u))))||null;}
 /*TEST-END*/
 
 /* ================= DURUM VE DEPOLAMA ================= */
@@ -1088,6 +1109,8 @@ function deserialize(r){const s={ayar:Object.assign({adSoyad:'',kod:'',alicilar:
   if(!s.ayar.alicilar)s.ayar.alicilar=VARSAYILAN_ALICI;
   if(r.taslak)s.taslak={z:ziyaretMap(r.taslak.z,dec),b:binaMap(r.taslak.b,dec),edit:r.taslak.edit,ts:r.taslak.ts};return s;}
 let _db=null;
+let RAPOR=null; /* v1.5.1: rapor bina listesi (IndexedDB 'rapor' anahtarı; S içinde tutulmaz, yedeğe girmez) */
+async function raporKaydet(r){RAPOR=r;try{await idbSet('rapor',r);return true;}catch(e){toast('⚠ Rapor listesi kaydedilemedi: '+e.message,4000);return false;}}
 function idbOpen(){return new Promise((res,rej)=>{if(_db)return res(_db);if(typeof indexedDB==='undefined')return rej(new Error('idb yok'));const q=indexedDB.open(IDB_NAME,1);q.onupgradeneeded=()=>q.result.createObjectStore(IDB_STORE);q.onsuccess=()=>{_db=q.result;res(_db);};q.onerror=()=>rej(q.error);});}
 async function idbGet(k){const db=await idbOpen();return new Promise((res,rej)=>{const r=db.transaction(IDB_STORE).objectStore(IDB_STORE).get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 async function idbSet(k,v){const db=await idbOpen();return new Promise((res,rej)=>{const t=db.transaction(IDB_STORE,'readwrite');t.objectStore(IDB_STORE).put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);});}
@@ -1176,9 +1199,13 @@ function mahOnerHtml(ilce,q){
 
 /* ================= BİNA ALANLARI (form + bina düzenleme ortak) ================= */
 function pinTxt(b){if(!b.pin)return '<span style="color:var(--bad)">✗ Pin yok</span>';return '<span style="color:var(--ok)">✓ Pin var ('+(b.pin.kaynak==='gps'?'GPS ile':b.pin.kaynak==='harita'?'haritadan':'kayıtlı')+')</span>';}
+function raporBilgiHtml(b){ /* v1.5.1: rapordan seçilen binada rapordaki ad soluk görünür */
+  if(!b||!b.rapor)return '';const r=b.rapor;
+  return '<div class="info" id="raporBilgi" style="margin:-5px 0 9px">📋 Rapordaki ad: <span style="color:#9aa5b1">'+esc(r.a||'(raporda ad yok)')+'</span> · '+esc(raporAdresTxt(r))+(r.u?' · UAVT '+esc(r.u):'')+' <button type="button" class="x" style="font-size:12px" data-act="raporKaldir">bağı kaldır</button></div>';
+}
 function binaFields(ctx){
   const b=ctx.root.b;const il=ilceler();
-  return fInp(ctx,'b.ad','Bina adı',{up:1,ph:'Örn. Dumlupınar Apt.'})+
+  return fInp(ctx,'b.ad','Bina adı',{up:1,ph:'Örn. Dumlupınar Apt.'})+raporBilgiHtml(b)+
    '<div class="row">'+(il.length?fSel(ctx,'b.ilce','İlçe',il.map(x=>({k:x,l:x})),{blank:1}):fInp(ctx,'b.ilce','İlçe',{up:1}))+
    (b.ilce===ILCE_TM_DISI?fInp(ctx,'b.mahalle','Mahalle',{up:1,mah:1}).replace('data-p="b.mahalle"','data-p="b.mahalle" disabled placeholder="Yok (TM dışı)"'):fInp(ctx,'b.mahalle','Mahalle',{up:1,mah:1}))+'</div><div class="oner" id="mahOner"></div>'+
    '<div class="pinrow" id="pinrow">'+pinTxt(b)+'<button type="button" class="btn sm sec" data-act="buradayim">📍 Buradayım</button><button type="button" class="btn sm sec" data-act="haritadan">🗺 Haritadan seç</button></div>';
@@ -1304,7 +1331,7 @@ function formHtml(ctx){
   '<div class="card"><h3>Zaman ve konum</h3><div class="kv"><span>Başlangıç</span><span>'+fDate2(z.baslangic.zaman)+'</span></div><div class="kv"><span>Konum</span><span id="gpsDurum">'+gpsHtml()+'</span></div>'+
   (D.edit||D.hizli?'':'<label class="fld" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" data-p="z.saatElle" style="width:auto"'+(elle?' checked':'')+'><span style="margin:0;font-size:14px;color:#1c2733">Sonradan giriyorum (saati ben gireceğim)</span></label>'+
   (elle?fInp(ctx,'tmp.baslangicLocal','Ziyaret tarihi ve saati',{type:'datetime-local'})+'<div class="info">Sonradan girilen kayıtlar yönetici tarafında "geç kayıt" olarak görünür.</div>':''))+'</div>'+
-  '<div class="card"><h3>Bina</h3><div id="yakin"></div><button type="button" class="btn sec sm" style="margin-bottom:9px" data-act="binaListe">📂 Kayıtlı bina seç</button>'+
+  '<div class="card"><h3>Bina</h3><div id="yakin"></div><div class="row" style="margin-bottom:9px;gap:6px"><button type="button" class="btn sec sm" data-act="binaListe">📂 Kayıtlı bina seç</button><button type="button" class="btn sec sm" data-act="raporSec">📋 Rapordan seç</button></div>'+
   binaFields(ctx)+fInp(ctx,'z.giris','Giriş / Blok (isteğe bağlı)',{up:1,ph:'Örn. A Blok (yalnızca blok/giriş)'})+'<div class="warnbox" id="girisUyari" style="'+(telefonGibi(z.giris)?'':'display:none')+'">⚠ Giriş alanına telefon numarası yazmayın: bu alan karıştırılmadan gider. Not için Notlar alanını kullanın.</div>'+
   (D.hizli?'':'<details'+((b.yonetici&&(b.yonetici.ad||b.yonetici.tel))||(b.binaDurumu&&b.binaDurumu!=='normal')?' open':'')+'><summary style="font-size:14px;color:var(--navy);font-weight:600;margin-bottom:8px">Bina ve yönetici bilgileri</summary>'+yoneticiFields(ctx)+'</details>')+'</div>'+
   (D.hizli?'<div class="info">Hızlı Pin: konum, saat ve bina adı kaydedilir. Müşteri ve sonucu daha sonra <b>Bugün → Bekleyen kayıt</b> üzerinden tamamlayın; kart o zaman oluşur. 24 saatten uzun bekleyenler uyarı alır.</div>':'<div class="card"><h3>Müşteriler</h3>'+z.musteriler.map((m,i)=>musteriHtml(ctx,m,i)).join('')+'<button type="button" class="btn sec" data-act="musteriEkle">＋ Müşteri ekle</button><div class="info">Aynı girişteki müşteriler tek kartta alt alta yazılır.</div></div>'+
@@ -1346,6 +1373,8 @@ function formSheet(){
      if(a==='buradayim'||a==='haritadan'){await binaAct(ctx,a,ds,formSh);return;}
      if(a==='binaSec'){const b=S.binalar.find(x=>x.id===ds.id);if(b){D.b=clone(b);D.z.binaId=b.id;rerenderForm();taslakKaydet();}return;}
      if(a==='binaListe'){binaSecSheet(b=>{D.b=clone(b);D.z.binaId=b.id;rerenderForm();taslakKaydet();});return;}
+     if(a==='raporSec'){raporSecSheet(D.b,x=>{raporUygula(x);rerenderForm();taslakKaydet();});return;}
+     if(a==='raporKaldir'){if(confirm('Rapor bağı kaldırılsın mı? (Bina adı aynen kalır)')){delete D.b.rapor;rerenderForm();taslakKaydet();}return;}
      if(a==='sonuc'){m.sonuc=m.sonuc===ds.v?'':ds.v;rerenderForm();taslakKaydet();return;}
      if(a==='urunToggle'){const k=ds.u;const ix=m.urunler.findIndex(x=>x.urun===k);if(ix>=0)m.urunler.splice(ix,1);else m.urunler.push({urun:k,kat:KAT_OF[k],adet:1});rerenderForm();taslakKaydet();return;}
      if(a==='adet'){const x=m.urunler.find(y=>y.urun===ds.u);if(x){x.adet+=+ds.d;if(x.adet<1)m.urunler.splice(m.urunler.indexOf(x),1);}rerenderForm();taslakKaydet();return;}
@@ -1444,6 +1473,62 @@ function binaSecSheet(cb){
     $('#bl',sh.sheet).innerHTML=list.length?list.map(b=>'<div class="vi" data-act="pick" data-id="'+b.id+'"><div class="t">'+esc(b.ad)+'</div><div class="s">'+esc([b.ilce,b.mahalle].filter(Boolean).join(' / '))+'</div></div>').join(''):'<div class="empty">Kayıtlı bina yok</div>';};
   draw();$('#bq',sh.sheet).addEventListener('input',draw);
   attachBinder(sh.sheet,{root:{},act:(a,ds)=>{if(a==='pick'){const b=S.binalar.find(x=>x.id===ds.id);closeSheet(sh);if(b)cb(b);}}});
+}
+/* v1.5.1: Rapordan seç — ilçe → mahalle → sokak → kapı */
+function raporUygula(x){
+  const ref=raporRef(x,RAPOR&&RAPOR.listeTarihi);
+  const bagli=raporBagliBina(S.binalar,x);
+  if(bagli){D.b=clone(bagli);D.z.binaId=bagli.id;toast('Bu bina daha önce kaydedilmiş: '+(bagli.ad||''),3500);return;}
+  if(D.b&&!D.b.yeni&&!D.b.rapor&&confirm('Seçili kayıtlı bina ("'+(D.b.ad||'')+'") bu rapor kaydına bağlansın mı?\n\nTamam: bağla (bina adı aynen kalır)\nİptal: yeni bina olarak aç')){D.b.rapor=ref;return;}
+  const pin=D.b&&D.b.yeni?D.b.pin:null;const nb=yeniBina();
+  if(x.il&&ilceler().includes(x.il)){nb.ilce=x.il;nb.mahalle=x.il===ILCE_TM_DISI?'':(x.m||'');}
+  nb.ad=raporVarsayilanAd(x);nb.pin=pin;nb.rapor=ref;D.b=nb;D.z.binaId=nb.id;
+}
+async function raporYukle(file,sonra){
+  let r;try{r=raporOku(JSON.parse(await file.text()));}catch(e){toast('Rapor listesi okunamadı: '+e.message,4500);return false;}
+  if(!r.binalar.length){toast('Listede bina yok');return false;}
+  if(RAPOR&&!confirm('Yüklü liste ('+RAPOR.binalar.length+' kayıt'+(RAPOR.baslik?', '+RAPOR.baslik:'')+') yenisiyle değiştirilsin mi?\nYeni: '+r.binalar.length+' kayıt'+(r.baslik?' — '+r.baslik:'')+'\n\nKayıtlı binalarınız ve ziyaretleriniz değişmez.'))return false;
+  r.yukleme=new Date().toISOString();r.dosya=file.name;
+  if(!(await raporKaydet(r)))return false;
+  toast(r.binalar.length+' kayıtlık rapor listesi yüklendi',3000);if(sonra)sonra();else render();return true;
+}
+function raporSecSheet(b,cb){
+  const st={il:'',m:'',s:'',q:''};
+  const sh=openSheet('',{cls:'full'});
+  const ilk=()=>{const L=RAPOR.binalar;const ils=[...new Set(L.map(x=>x.il||''))];
+    const il=(b&&b.ilce&&ils.includes(b.ilce))?b.ilce:ils.includes(S.ayar.sonIlce)?S.ayar.sonIlce:(ils.length===1?ils[0]:'');st.il=il;
+    const mh=(b&&b.mahalle)?L.find(x=>x.il===il&&trLower(x.m)===trLower(b.mahalle)):null;st.m=mh?mh.m:'';};
+  const draw=()=>{
+    let h='<div class="fh"><b>Rapordan seç</b><button class="x" data-act="kapat">✕</button></div><div class="fb">';
+    if(!RAPOR||!RAPOR.binalar||!RAPOR.binalar.length){
+      h+='<div class="empty">Telefonda rapor bina listesi yok.<br><br>Yöneticinizin gönderdiği json dosyasını (Panel → D2D Ziyaret Planlama) yükleyin.</div><button class="btn" data-act="yukle">📥 Rapor bina listesi yükle</button><input type="file" id="raporFile2" accept=".json,application/json,text/plain" style="display:none"></div>';
+      sh.sheet.innerHTML=h;return;}
+    const L=RAPOR.binalar,ils=[...new Set(L.map(x=>x.il||''))].sort((a,c)=>a.localeCompare(c,'tr'));
+    const mahs=[...new Set(L.filter(x=>(x.il||'')===st.il).map(x=>x.m||''))].sort((a,c)=>a.localeCompare(c,'tr'));
+    const ms=L.filter(x=>(x.il||'')===st.il&&(x.m||'')===st.m);const soks=[...new Set(ms.map(x=>x.s||''))].sort((a,c)=>a.localeCompare(c,'tr',{numeric:true}));
+    const opt=(v,arr,bos,lab)=>'<option value="">'+bos+'</option>'+arr.map(x=>'<option value="'+esc(x)+'"'+(x===v?' selected':'')+'>'+esc(lab?lab(x):(x||'(boş)'))+'</option>').join('');
+    h+='<div class="info">'+esc(RAPOR.baslik||'Rapor listesi')+' · '+L.length+' kayıt'+(RAPOR.yukleme?' · yükleme '+fmtDate(RAPOR.yukleme):'')+'</div>'+
+     '<div class="row"><label class="fld"><span>İlçe</span><select id="rsIl">'+opt(st.il,ils,'Seçin…')+'</select></label><label class="fld"><span>Mahalle</span><select id="rsM">'+opt(st.m,mahs,st.il!==''||ils.includes('')?'Seçin…':'Önce ilçe')+'</select></label></div>';
+    if(st.m!==''||(st.il!==''&&mahs.length===1&&mahs[0]==='')){
+      h+='<label class="fld"><span>Sokak</span><select id="rsS">'+opt(st.s,soks,'Tüm sokaklar ('+ms.length+' kayıt)',x=>(x?(/^\d+$/.test(x)?x+' Sk':x):'(sokak yok)')+' · '+ms.filter(y=>(y.s||'')===x).length)+'</select></label>'+
+       '<input id="rsQ" placeholder="Kapı no ya da ad ara…" value="'+esc(st.q)+'" style="margin-bottom:8px">';
+      const l=raporSuz(L,st.il,st.m,st.s,st.q);const gos=l.slice(0,150);
+      h+=gos.length?gos.map((x,i)=>{const bg=raporBagliBina(S.binalar,x);return '<div class="vi" data-act="pick" data-i="'+L.indexOf(x)+'"><div class="t">'+esc(raporAdresTxt(x))+'</div><div class="s"><span style="color:#9aa5b1">'+esc(x.a||(x.t==='y'?'Havai şebeke, kapı no yok':'(raporda ad yok)'))+'</span>'+(x.bbk?' · BBK '+x.bbk:'')+'</div>'+
+        (x.zd?'<span class="rz" style="background:'+(x.zd==='k'?'var(--ok)':'#8a95a1')+'">✓ '+(x.zd==='k'?'ziyaret':x.zd==='t'?'ziyaret (tahmin)':'sokakta ziyaret')+(x.zs?' '+fmtDate(x.zs+'T12:00:00'):'')+'</span>':'')+(bg?'<span class="rz" style="background:#5b6fb5">📌 Kayıtlı: '+esc(bg.ad||'')+'</span>':'')+'</div>';}).join('')+(l.length>gos.length?'<div class="info">'+gos.length+' / '+l.length+' gösteriliyor; sokak seçin ya da arayın.</div>':''):'<div class="empty">Kayıt yok. Listede yoksa kapatıp bina adını elle yazın.</div>';
+    }else h+='<div class="empty">İlçe ve mahalle seçin.</div>';
+    h+='</div>';sh.sheet.innerHTML=h;
+  };
+  if(RAPOR&&RAPOR.binalar&&RAPOR.binalar.length)ilk();draw();
+  sh.sheet.addEventListener('change',e=>{const t=e.target;
+    if(t.id==='rsIl'){st.il=t.value;st.m='';st.s='';st.q='';draw();}
+    if(t.id==='rsM'){st.m=t.value;st.s='';st.q='';draw();}
+    if(t.id==='rsS'){st.s=t.value;draw();}
+    if(t.id==='raporFile2'&&t.files[0]){raporYukle(t.files[0],()=>{ilk();draw();});}});
+  sh.sheet.addEventListener('input',e=>{if(e.target.id==='rsQ'){st.q=e.target.value;const pos=e.target.selectionStart;draw();const n=$('#rsQ',sh.sheet);if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(x){}}}});
+  sh.sheet.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;
+    if(a.dataset.act==='kapat')closeSheet(sh);
+    if(a.dataset.act==='yukle'){const f=$('#raporFile2',sh.sheet);if(f)f.click();}
+    if(a.dataset.act==='pick'){const x=RAPOR.binalar[+a.dataset.i];closeSheet(sh);if(x)cb(x);}});
 }
 function kurulumSheet(){
   const ctx={root:{k:{adSoyad:S.ayar.adSoyad,kod:S.ayar.kod}}};
@@ -1842,7 +1927,7 @@ function initBinaMap(){
 function binaDetay(id){
   const b=S.binalar.find(x=>x.id===id);if(!b)return;
   const zs=S.ziyaretler.filter(z=>z.binaId===id&&!z.iptal).sort((a,c)=>new Date(c.baslangic.zaman)-new Date(a.baslangic.zaman));
-  const sh=openSheet('<h3 style="margin:0 0 6px;color:var(--navy)">'+esc(b.ad)+'</h3><div class="kv"><span>İlçe / Mahalle</span><span>'+esc([b.ilce,b.mahalle].filter(Boolean).join(' / ')||'—')+'</span></div>'+devirHtml(b)+'<div class="kv"><span>Yönetici</span><span>'+esc(b.yonetici.ad||'—')+'</span></div><div class="kv"><span>Telefon</span><span>'+(b.yonetici.tel?'<a class="tel" href="'+esc(telHref(b.yonetici.tel))+'">'+esc(telFmt(b.yonetici.tel))+'</a> <a class="aramabtn" href="'+esc(telHref(b.yonetici.tel))+'">📞 Ara</a>':'—')+'</span></div><div class="kv"><span>İletişim izni</span><span>'+esc(label(IZIN,b.yonetici.izin))+'</span></div><div class="kv"><span>Daire sayısı</span><span>'+esc(b.daireSayisi||'—')+'</span></div><div class="kv"><span>Altyapı</span><span>'+esc(label(ALTYAPI,b.altyapi))+'</span></div><div class="kv"><span>Bina durumu</span><span>'+esc(label(BINADURUM,bd(b)))+'</span></div><div class="kv"><span>Bilgilendirme</span><span>'+(b.bilgilendirme?'Yapıldı':'Yapılmadı')+'</span></div><div class="kv"><span>Ziyaret ('+SAKLAMA_GUN+' gün)</span><span>'+zs.length+(zs.length?' · son '+fmtDate(zs[0].baslangic.zaman):'')+'</span></div>'+
+  const sh=openSheet('<h3 style="margin:0 0 6px;color:var(--navy)">'+esc(b.ad)+'</h3><div class="kv"><span>İlçe / Mahalle</span><span>'+esc([b.ilce,b.mahalle].filter(Boolean).join(' / ')||'—')+'</span></div>'+(b.rapor?'<div class="kv"><span>Rapor</span><span>'+esc(raporAdresTxt(b.rapor))+(b.rapor.u?' · UAVT '+esc(b.rapor.u):'')+'</span></div>':'')+devirHtml(b)+'<div class="kv"><span>Yönetici</span><span>'+esc(b.yonetici.ad||'—')+'</span></div><div class="kv"><span>Telefon</span><span>'+(b.yonetici.tel?'<a class="tel" href="'+esc(telHref(b.yonetici.tel))+'">'+esc(telFmt(b.yonetici.tel))+'</a> <a class="aramabtn" href="'+esc(telHref(b.yonetici.tel))+'">📞 Ara</a>':'—')+'</span></div><div class="kv"><span>İletişim izni</span><span>'+esc(label(IZIN,b.yonetici.izin))+'</span></div><div class="kv"><span>Daire sayısı</span><span>'+esc(b.daireSayisi||'—')+'</span></div><div class="kv"><span>Altyapı</span><span>'+esc(label(ALTYAPI,b.altyapi))+'</span></div><div class="kv"><span>Bina durumu</span><span>'+esc(label(BINADURUM,bd(b)))+'</span></div><div class="kv"><span>Bilgilendirme</span><span>'+(b.bilgilendirme?'Yapıldı':'Yapılmadı')+'</span></div><div class="kv"><span>Ziyaret ('+SAKLAMA_GUN+' gün)</span><span>'+zs.length+(zs.length?' · son '+fmtDate(zs[0].baslangic.zaman):'')+'</span></div>'+
    '<div class="row" style="margin-top:10px"><button class="btn" data-act="yeniz">Yeni ziyaret</button><button class="btn sec" data-act="duz">Düzenle</button></div>');
   attachBinder(sh.sheet,{root:{},act:a=>{if(a==='yeniz'){closeSheet(sh);formAc(false,b);}if(a==='duz'){closeSheet(sh);binaDuzenle(id);}}});
 }
@@ -1862,7 +1947,7 @@ function binaDuzenle(id){
 function viewAyar(){
   const n=S.ziyaretler.length,ctx={root:S};
   let h='<div class="card"><h3>Kullanıcı</h3>'+fInp({root:S},'ayar.adSoyad','Ad Soyad',{up:1})+fInp({root:S},'ayar.kod','Kullanıcı kodu (PY/Kadro ile aynı)')+'<label class="fld"><span>Mail alıcıları (varsayılan: D2D mail grubu — "Mail aç" ile otomatik dolar; birden çoksa ; ile ayırın)</span><textarea data-p="ayar.alicilar" placeholder="ad.soyad@... ; ad.soyad@..."></textarea></label></div>';
-  h+='<div class="card"><h3>Veri ve yedek</h3><div class="kv"><span>Telefondaki ziyaret</span><b>'+n+'</b></div><div class="kv"><span>Kayıtlı bina</span><b>'+S.binalar.length+'</b></div><div class="kv"><span>Saklama süresi</span><b>'+SAKLAMA_GUN+' gün</b></div><div class="kv"><span>Kalıcı depolama</span><b id="persistDurum">…</b></div><div class="row" style="margin-top:10px"><button class="btn sec" data-act="yedekAl">Yedek Al</button><button class="btn sec" data-act="yedekYukle">Yedekten Yükle</button></div><div class="row" style="margin-top:8px"><button class="btn sec" data-act="devirYukle">📥 Devir paketi yükle</button></div><button class="btn bad sm" style="margin-top:10px" data-act="testTemizle">Test verilerini temizle</button><input type="file" id="yedekFile" accept=".json,application/json" style="display:none"><input type="file" id="devirFile" accept=".json,application/json" style="display:none"></div>';
+  h+='<div class="card"><h3>Veri ve yedek</h3><div class="kv"><span>Telefondaki ziyaret</span><b>'+n+'</b></div><div class="kv"><span>Kayıtlı bina</span><b>'+S.binalar.length+'</b></div><div class="kv"><span>Saklama süresi</span><b>'+SAKLAMA_GUN+' gün</b></div><div class="kv"><span>Kalıcı depolama</span><b id="persistDurum">…</b></div><div class="row" style="margin-top:10px"><button class="btn sec" data-act="yedekAl">Yedek Al</button><button class="btn sec" data-act="yedekYukle">Yedekten Yükle</button></div><div class="row" style="margin-top:8px"><button class="btn sec" data-act="devirYukle">📥 Devir paketi yükle</button></div><div class="kv" style="margin-top:8px"><span>Rapor bina listesi</span><b>'+(RAPOR&&RAPOR.binalar?RAPOR.binalar.length+' kayıt':'yok')+'</b></div>'+(RAPOR&&RAPOR.baslik?'<div class="info">'+esc(RAPOR.baslik)+(RAPOR.yukleme?' · '+fmtDate(RAPOR.yukleme):'')+'</div>':'')+'<div class="row" style="margin-top:6px"><button class="btn sec" data-act="raporYukle">📋 Rapor bina listesi yükle</button>'+(RAPOR?'<button class="btn sec" data-act="raporSil">Listeyi kaldır</button>':'')+'</div><input type="file" id="raporFile" accept=".json,application/json,text/plain" style="display:none"><button class="btn bad sm" style="margin-top:10px" data-act="testTemizle">Test verilerini temizle</button><input type="file" id="yedekFile" accept=".json,application/json" style="display:none"><input type="file" id="devirFile" accept=".json,application/json" style="display:none"></div>';
   h+='<div class="card"><h3>İlçe / Mahalle listesi</h3><div class="kv"><span>Kullanılan</span><b>'+(S.ilceMahalle.length?'Özel liste':'Gömülü liste')+' · '+listeAktif().length+' ilçe, '+listeAktif().reduce((a,x)=>a+x.mahalleler.length,0)+' mahalle</b></div><div class="info">CSV/metin dosyası: her satırda "İlçe;Mahalle". Gömülü liste yeterlidir; yalnızca değiştirmek isterseniz yükleyin. Excel\'den "CSV (noktalı virgülle ayrılmış)" olarak kaydedin.</div><div class="row"><button class="btn sec" data-act="listeYukle">Dosyadan yükle</button><button class="btn sec" data-act="listeSil">Gömülüye dön</button></div><input type="file" id="listeFile" accept=".csv,.txt,text/csv,text/plain" style="display:none"></div>';
   if(isIOS())h+='<div class="card"><h3>iPhone kurulumu</h3><div class="kv"><span>Ana Ekranda açık</span><b>'+(isStandalone()?'Evet':'Hayır')+'</b></div><div class="info">'+IOS_YONERGE+'</div></div>';
   h+='<div class="card"><h3>Hakkında</h3><div class="kv"><span>Sürüm</span><b>v'+APP_VERSION+BUILD_SUFFIX+'</b></div><div class="kv"><span>Tarih</span><b>'+APP_DATE+'</b></div><button class="btn sec" style="margin-top:8px" data-act="surumNotlari">Sürüm notları</button></div>';
@@ -1917,6 +2002,7 @@ function olaylar(){
   app.addEventListener('change',e=>{const t=e.target;
     if(t.id==='yedekFile'&&t.files[0])yedekYukle(t.files[0]);
     if(t.id==='devirFile'&&t.files[0]){devirYukle(t.files[0]);t.value='';}
+    if(t.id==='raporFile'&&t.files[0]){raporYukle(t.files[0]);t.value='';}
     if(t.id==='listeFile'&&t.files[0])t.files[0].text().then(async tx=>{const l=ilceMahalleParse(tx);if(!l.length){toast('Liste okunamadı (İlçe;Mahalle)');return;}S.ilceMahalle=l;await save();render();toast(l.length+' ilçe yüklendi');});
   });
   app.addEventListener('click',async e=>{const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act,id=a.dataset.id;
@@ -1939,6 +2025,8 @@ function olaylar(){
     if(act==='yedekAl'){indir('d2d-yedek-'+(slug(S.ayar.kod)||'kullanici')+'-'+pad2(new Date())+'.json',JSON.stringify({sema:'d2d-yedek',surum:1,olusturma:new Date().toISOString(),durum:serialize(S)}));toast('Yedek indirildi');}
     if(act==='yedekYukle')$('#yedekFile').click();
     if(act==='devirYukle')$('#devirFile').click();
+    if(act==='raporYukle')$('#raporFile').click();
+    if(act==='raporSil'){if(confirm('Rapor bina listesi telefondan kaldırılsın mı? (Kayıtlı binalarınız ve ziyaretleriniz değişmez)')){RAPOR=null;try{await idbSet('rapor',null);}catch(e){}render();toast('Rapor listesi kaldırıldı');}}
     if(act==='testTemizle'){if(confirm('Bu telefondaki TÜM ziyaret ve bina kayıtları silinecek (kullanıcı bilgisi ve ilçe/mahalle listesi kalır). Önce Yedek Al kullanın. Devam edilsin mi?')){S.ziyaretler=[];S.binalar=[];S.randevular=[];S.taslak=null;S.ayar.sonGonderim=null;await save();render();toast('Test verileri temizlendi');}}
     if(act==='listeYukle')$('#listeFile').click();
     if(act==='listeSil'){if(confirm('Özel liste silinip gömülü listeye dönülsün mü?')){S.ilceMahalle=[];await save();render();}}
@@ -1947,6 +2035,7 @@ function olaylar(){
 }
 async function baslat(){
   await load();
+  try{RAPOR=(await idbGet('rapor'))||null;}catch(e){RAPOR=null;}
   const silinen=temizlik();if(silinen)await save();
   olaylar();render();
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
