@@ -785,8 +785,8 @@ a.aramabtn{display:inline-block;background:#1e8e3e;color:#fff;border-radius:8px;
 <script>
 'use strict';
 /* ================= SABİTLER ================= */
-const APP_VERSION='1.5.1', APP_DATE='07.12.2026', BUILD_SUFFIX='-offline';
-const CHANGELOG=[{v:'1.5.1',t:'07.12.2026',n:['Yeni: "Rapordan seç" (ziyaret formunda Kayıtlı bina seç\'in yanında). Panel\'deki D2D Ziyaret Planlama\'dan gelen rapor bina listesinden ilçe, mahalle, sokak ve kapı no ile bina seçilir.','Rapordaki ad soluk olarak gösterilir ve Bina adına yazılır; yanlış ya da eksikse değiştirebilirsiniz. Adı olmayan tek daireli (BBK 1) binalarda "Müstakil <sokak> Sk No:<kapı>" önerilir. Listede yoksa eskisi gibi elle yazılır.','Seçilen binanın rapor bilgisi (UAVT, ES bina kodu, çizim ID, sokak/kapı) kayda eklenir; Panel bu binayı listede "ziyaret edildi" olarak gösterir.','Rapor listesi Ayarlar → Veri ve yedek → "Rapor bina listesi yükle" ya da Rapordan seç ekranından yüklenir. Panel\'de daha önce ziyaret edildiği görülen kayıtlarda "✓ ziyaret" işareti çıkar.','PY/Panel v2.9.9 ile birlikte kullanılmalıdır.']},{v:'1.5.0',t:'03.12.2026',n:['Bina altyapı seçenekleri yenilendi: Bilinmiyor, FTTH, FTTH İsteniyor, Bakır, Altyapı/Şebeke yok.','Eski kayıtlar otomatik çevrilir: Hazır → FTTH, Hazırlanacak → FTTH İsteniyor, Yok → Altyapı/Şebeke yok.','PY/Panel v2.9.6 ile birlikte kullanılmalıdır.']},{v:'1.4.2',t:'20.11.2026',n:[
+const APP_VERSION='1.6.0', APP_DATE='08.12.2026', BUILD_SUFFIX='-offline';
+const CHANGELOG=[{v:'1.6.0',t:'08.12.2026',n:['Yeni: Bina ve yönetici bilgileri bölümünde "Rakip operatör altyapısı var" anahtarı. Açılınca Superonline, Türksat, Vodafone etiketlerinden dokunarak bir ya da birkaçı seçilir; listede olmayan operatör "+ Ekle" ile yazılır ve sonraki binalarda etiket olarak çıkar.','Binada rakip altyapısı işaretliyse WhatsApp kartına "Rakip altyapı: …" satırı eklenir (birden fazla operatör virgülle).','Rapordan seç: rapordaki Brownfield/Greenfield bilgisi BF/GF rozeti olarak görünür; BF/GF süzgeci eklendi. Seçilen binanın kaydına da BF/GF yazılır.','Rapordan seç: sokağı/kapı numarası olmayan kayıtlarda "(adres yok)" yerine bina/site adı başlık olarak gösterilir.','PY/Panel v2.11.0 ile birlikte kullanılmalıdır.']},{v:'1.5.1',t:'07.12.2026',n:['Yeni: "Rapordan seç" (ziyaret formunda Kayıtlı bina seç\'in yanında). Panel\'deki D2D Ziyaret Planlama\'dan gelen rapor bina listesinden ilçe, mahalle, sokak ve kapı no ile bina seçilir.','Rapordaki ad soluk olarak gösterilir ve Bina adına yazılır; yanlış ya da eksikse değiştirebilirsiniz. Adı olmayan tek daireli (BBK 1) binalarda "Müstakil <sokak> Sk No:<kapı>" önerilir. Listede yoksa eskisi gibi elle yazılır.','Seçilen binanın rapor bilgisi (UAVT, ES bina kodu, çizim ID, sokak/kapı) kayda eklenir; Panel bu binayı listede "ziyaret edildi" olarak gösterir.','Rapor listesi Ayarlar → Veri ve yedek → "Rapor bina listesi yükle" ya da Rapordan seç ekranından yüklenir. Panel\'de daha önce ziyaret edildiği görülen kayıtlarda "✓ ziyaret" işareti çıkar.','PY/Panel v2.9.9 ile birlikte kullanılmalıdır.']},{v:'1.5.0',t:'03.12.2026',n:['Bina altyapı seçenekleri yenilendi: Bilinmiyor, FTTH, FTTH İsteniyor, Bakır, Altyapı/Şebeke yok.','Eski kayıtlar otomatik çevrilir: Hazır → FTTH, Hazırlanacak → FTTH İsteniyor, Yok → Altyapı/Şebeke yok.','PY/Panel v2.9.6 ile birlikte kullanılmalıdır.']},{v:'1.4.2',t:'20.11.2026',n:[
  'İlçe listesine sabit "YÜREĞİR TM DIŞI" seçeneği eklendi (Yüreğir TM bölgesi dışındaki satışlar için). Seçilince mahalle boş kalır ve kapanır; pin her yerde işaretlenebilir. Özel ilçe listesi yüklense de bu seçenek listede kalır'
 ]},{v:'1.4.1',t:'18.11.2026',n:[
  'Numara penceresinde her ürün kutusunun yanında "Gerekmiyor" işareti: birkaç ürüne numara girip bir ikisi için "gerekmiyor" diyebilirsiniz. Sayaç (ör. 3/5) gerekmeyenleri saymaz',
@@ -872,7 +872,8 @@ const OPERATORLER=[{k:'tt',l:'Türk Telekom'},{k:'turkcell',l:'Turkcell Superonl
 const IZIN=[{k:'sorulmadi',l:'Sorulmadı'},{k:'evet',l:'Evet, iletişim izni var'},{k:'hayir',l:'Hayır'}];
 const BINADURUM=[{k:'normal',l:'Normal (oturum var)'},{k:'insaat',l:'İnşaat halinde'},{k:'oturum_yok',l:'Oturum yok'}];
 const ALTYAPI=[{k:'bilinmiyor',l:'Bilinmiyor'},{k:'ftth',l:'FTTH'},{k:'ftth_isteniyor',l:'FTTH İsteniyor'},{k:'bakir',l:'Bakır'},{k:'yok',l:'Altyapı/Şebeke yok'}];
-const ALTYAPI_ESKI={hazir:'ftth',hazirlanacak:'ftth_isteniyor'}; /* v1.5.0: eski altyapı anahtarları */
+const ALTYAPI_ESKI={hazir:'ftth',hazirlanacak:'ftth_isteniyor'};
+const RAKIP_VARSAYILAN=['Superonline','Türksat','Vodafone']; /* v1.6.0: rakip altyapı etiketleri (sıra Halil'in isteği); "+ Ekle" ile yazılanlar S.ayar.rakipEtiketler'de */ /* v1.5.0: eski altyapı anahtarları */
 const BANT={'250':'≤250 m','500':'≤500 m','1000':'≤1 km','asan':'>1 km','yok':'Konum yok'};
 const SAKLAMA_GUN=60, PAKET_GUN=7, YAKIN_BINA_M=60;
 const KARISTIR_ANAHTAR='yuregirtm'; // PY/Panel KVKK_ANAHTAR ile aynı
@@ -939,6 +940,12 @@ function saatAraligi(z){
   const s=new Date(z.baslangic.zaman);if(z.saatElle||!z.olusturma)return fmtTime(s);
   const e=new Date(z.olusturma);if(e-s>=60000&&dayKey(e)===dayKey(s))return fmtTime(s)+'–'+fmtTime(e);return fmtTime(s);
 }
+/* v1.6.0: rakip operatör altyapısı. Bina alanları: rakipVar (bool), rakipAltyapi (operatör adları dizisi; KVKK dışı) */
+function rakipAdNorm(x){return String(x==null?'':x).replace(/\s+/g,' ').trim();}
+function rakipListe(b){if(!b||!b.rakipVar)return [];const o=[];(Array.isArray(b.rakipAltyapi)?b.rakipAltyapi:[]).forEach(x=>{x=rakipAdNorm(x);if(x&&!o.some(y=>trLower(y)===trLower(x)))o.push(x);});return o;}
+function rakipEtiketleri(ayar,binalar){const o=[];const ek=x=>{x=rakipAdNorm(x);if(x&&!o.some(y=>trLower(y)===trLower(x)))o.push(x);};
+  RAKIP_VARSAYILAN.forEach(ek);((ayar&&ayar.rakipEtiketler)||[]).forEach(ek);(binalar||[]).forEach(b=>rakipListe(b).forEach(ek));return o;}
+function bfgf(x){const v=trLower(String((x&&typeof x==='object'?x.ya:x)||'').trim());if(!v)return '';if(v==='bf'||v.startsWith('brown'))return 'BF';if(v==='gf'||v.startsWith('green'))return 'GF';return '';}
 function kartMetni(z,b){
   const isimler=(z.musteriler||[]).map(m=>(m.ad||'').trim()).filter(Boolean);
   const ilm=[b.ilce,b.mahalle].filter(Boolean).join(' / ');
@@ -948,7 +955,7 @@ function kartMetni(z,b){
   else musteri='👤 *Müşteri Adı*:\n'+isimler.map(x=>'- '+x).join('\n');
   const sonuc=(z.sonucMetni&&z.sonucMetni.trim())?z.sonucMetni.trim():sonucMetniUret(z);
   const dz=duzeltmeMi(z),sd=dz?sonDegisen(z):[];
-  const k=['━━━━━━━━━━━━━━','📍 *TÜRK TELEKOM*','📋 *MÜŞTERİ ZİYARET KARTI'+(dz?' (DÜZELTME)':'')+'*','📅 *Tarih*: '+fmtDate(z.baslangic.zaman),'🕒 *Saat Aralığı*: '+saatAraligi(z),'📌 *İlçe / Mahalle*: '+(ilm||'—'),'🏢 *Bina Adı*: '+(binaAd||'—'),musteri,'📊 *Ziyaret Sonuç / Aksiyon*: '+(sonuc||'—')];
+  const k=['━━━━━━━━━━━━━━','📍 *TÜRK TELEKOM*','📋 *MÜŞTERİ ZİYARET KARTI'+(dz?' (DÜZELTME)':'')+'*','📅 *Tarih*: '+fmtDate(z.baslangic.zaman),'🕒 *Saat Aralığı*: '+saatAraligi(z),'📌 *İlçe / Mahalle*: '+(ilm||'—'),'🏢 *Bina Adı*: '+(binaAd||'—'),...(b.rakipVar?['📡 *Rakip altyapı*: '+(rakipListe(b).join(', ')||'var')]:[]),musteri,'📊 *Ziyaret Sonuç / Aksiyon*: '+(sonuc||'—')];
   if(sd.length)k.push('✏️ *Düzeltilen*: '+sd.join(', '));
   return k.join('\n');
 }
@@ -1050,7 +1057,7 @@ function degisenAlanlar(a,b,ba,bb){
   if((a.ekNot||'')!==(b.ekNot||''))add('ek not');
   if(b.sonucElle&&(a.sonucMetni||'')!==(b.sonucMetni||''))add('sonuç metni');
   if(!!a.saatElle!==!!b.saatElle||(b.saatElle&&a.baslangic.zaman!==b.baslangic.zaman))add('saat');
-  if(ba&&bb&&(ba.ad!==bb.ad||ba.ilce!==bb.ilce||ba.mahalle!==bb.mahalle||JSON.stringify(ba.yonetici)!==JSON.stringify(bb.yonetici)||ba.binaDurumu!==bb.binaDurumu||ba.altyapi!==bb.altyapi||ba.daireSayisi!==bb.daireSayisi||ba.bilgilendirme!==bb.bilgilendirme))add('bina bilgisi');
+  if(ba&&bb&&(ba.ad!==bb.ad||ba.ilce!==bb.ilce||ba.mahalle!==bb.mahalle||JSON.stringify(ba.yonetici)!==JSON.stringify(bb.yonetici)||ba.binaDurumu!==bb.binaDurumu||ba.altyapi!==bb.altyapi||ba.daireSayisi!==bb.daireSayisi||ba.bilgilendirme!==bb.bilgilendirme||!!ba.rakipVar!==!!bb.rakipVar||rakipListe(ba).join('|')!==rakipListe(bb).join('|')))add('bina bilgisi');
   return o;
 }
 function sonDegisen(z){const l=z.surumler||[];for(let i=l.length-1;i>=0;i--){const d=(l[i].degisen||[]).filter(x=>x!=='numara');if(d.length)return d;}return [];}
@@ -1085,27 +1092,31 @@ function raporOku(j){
   return {baslik:j.baslik||'',olusturma:j.olusturma||'',listeTarihi:j.listeTarihi||'',tur:j.tur||'',binalar};
 }
 function raporAdresTxt(x){if(!x)return '';const s=x.s?(/^\d+$/.test(x.s)?x.s+' Sk':x.s):'';return x.t==='y'?(s||'?')+' (sokak seviyesi)':[s,x.k?'No:'+x.k:''].filter(Boolean).join(' ')||'(adres yok)';}
+/* v1.6.0: liste başlığı: adres yoksa (sokak ve kapı boş) bina/site adı başlık olur */
+function raporAdresYok(x){return !!x&&x.t!=='y'&&!x.s&&!x.k;}
+function raporBaslik(x){if(!x)return '';if(raporAdresYok(x))return x.a?String(x.a).replace(/\s+/g,' ').trim():'(adres ve ad yok)';return raporAdresTxt(x);}
 function raporVarsayilanAd(x){
   if(!x||x.t==='y')return '';
   if(x.a)return String(x.a).replace(/\s+/g,' ').trim();
   if(x.k&&x.s&&(+x.bbk||0)<=1)return 'Müstakil '+(/^\d+$/.test(x.s)?x.s+' Sk':x.s)+' No:'+x.k;
   return '';
 }
-function raporRef(x,listeTarihi){const o={r:x.r,t:x.t||'b'};['u','e','c','s','k','a'].forEach(k=>{if(x[k])o[k]=String(x[k]);});if(listeTarihi)o.lt=listeTarihi;return o;}
+function raporRef(x,listeTarihi){const o={r:x.r,t:x.t||'b'};['u','e','c','s','k','a'].forEach(k=>{if(x[k])o[k]=String(x[k]);});{const y=bfgf(x);if(y)o.ya=y;}if(listeTarihi)o.lt=listeTarihi;return o;}
 function raporKapiSayi(k){const m=String(k||'').match(/^\d+/);return m?+m[0]:1e9;}
-function raporSuz(list,il,m,s,q){
+const RAPOR_SOKSUZ='#sokaksiz'; /* v1.6.0: sokak seçicide "(sokak yok)" değeri (boş değer "Tüm sokaklar" ile karışıyordu) */
+function raporSuz(list,il,m,s,q,ya){
   q=trLower((q||'').trim());
-  return (list||[]).filter(x=>(x.il||'')===(il||'')&&(x.m||'')===(m||'')&&(!s||(x.s||'')===s)&&(!q||trLower([x.s,x.k,x.a,x.u].join(' ')).includes(q)))
-   .sort((a,b)=>(a.s||'').localeCompare(b.s||'','tr',{numeric:true})||((a.t==='y'?0:1)-(b.t==='y'?0:1))||raporKapiSayi(a.k)-raporKapiSayi(b.k)||(a.k||'').localeCompare(b.k||'','tr'));
+  return (list||[]).filter(x=>(x.il||'')===(il||'')&&(x.m||'')===(m||'')&&(!s||(s===RAPOR_SOKSUZ?!x.s:(x.s||'')===s))&&(!ya||(ya==='yok'?!bfgf(x):bfgf(x)===ya))&&(!q||trLower([x.s,x.k,x.a,x.u].join(' ')).includes(q)))
+   .sort((a,b)=>(a.s||'').localeCompare(b.s||'','tr',{numeric:true})||((a.t==='y'?0:1)-(b.t==='y'?0:1))||raporKapiSayi(a.k)-raporKapiSayi(b.k)||(a.k||'').localeCompare(b.k||'','tr')||(a.a||'').localeCompare(b.a||'','tr'));
 }
 function raporBagliBina(binalar,x){return (binalar||[]).find(b=>b.rapor&&(b.rapor.r===x.r||(x.u&&b.rapor.u&&String(b.rapor.u)===String(x.u))))||null;}
 /*TEST-END*/
 
 /* ================= DURUM VE DEPOLAMA ================= */
-let S={ayar:{adSoyad:'',kod:'',alicilar:VARSAYILAN_ALICI,sonGonderim:null,sonIlce:'',sonMahalle:''},binalar:[],ziyaretler:[],randevular:[],ilceMahalle:[],taslak:null};
+let S={ayar:{adSoyad:'',kod:'',alicilar:VARSAYILAN_ALICI,sonGonderim:null,sonIlce:'',sonMahalle:'',rakipEtiketler:[]},binalar:[],ziyaretler:[],randevular:[],ilceMahalle:[],taslak:null};
 function serialize(s){const c={ayar:clone(s.ayar),ilceMahalle:s.ilceMahalle,binalar:s.binalar.map(b=>binaMap(b,enc)),ziyaretler:s.ziyaretler.map(z=>ziyaretMap(z,enc)),randevular:(s.randevular||[]).map(r=>randevuMap(r,enc)),taslak:null,v:1};
   if(s.taslak)c.taslak={z:ziyaretMap(s.taslak.z,enc),b:binaMap(s.taslak.b,enc),edit:s.taslak.edit,ts:s.taslak.ts};return c;}
-function deserialize(r){const s={ayar:Object.assign({adSoyad:'',kod:'',alicilar:VARSAYILAN_ALICI,sonGonderim:null,sonIlce:'',sonMahalle:''},r.ayar||{}),ilceMahalle:r.ilceMahalle||[],binalar:(r.binalar||[]).map(b=>binaMap(b,dec)),ziyaretler:(r.ziyaretler||[]).map(z=>ziyaretMap(z,dec)),randevular:(r.randevular||[]).map(x=>randevuMap(x,dec)),taslak:null};
+function deserialize(r){const s={ayar:Object.assign({adSoyad:'',kod:'',alicilar:VARSAYILAN_ALICI,sonGonderim:null,sonIlce:'',sonMahalle:'',rakipEtiketler:[]},r.ayar||{}),ilceMahalle:r.ilceMahalle||[],binalar:(r.binalar||[]).map(b=>binaMap(b,dec)),ziyaretler:(r.ziyaretler||[]).map(z=>ziyaretMap(z,dec)),randevular:(r.randevular||[]).map(x=>randevuMap(x,dec)),taslak:null};
   if(!s.ayar.alicilar)s.ayar.alicilar=VARSAYILAN_ALICI;
   if(r.taslak)s.taslak={z:ziyaretMap(r.taslak.z,dec),b:binaMap(r.taslak.b,dec),edit:r.taslak.edit,ts:r.taslak.ts};return s;}
 let _db=null;
@@ -1201,7 +1212,7 @@ function mahOnerHtml(ilce,q){
 function pinTxt(b){if(!b.pin)return '<span style="color:var(--bad)">✗ Pin yok</span>';return '<span style="color:var(--ok)">✓ Pin var ('+(b.pin.kaynak==='gps'?'GPS ile':b.pin.kaynak==='harita'?'haritadan':'kayıtlı')+')</span>';}
 function raporBilgiHtml(b){ /* v1.5.1: rapordan seçilen binada rapordaki ad soluk görünür */
   if(!b||!b.rapor)return '';const r=b.rapor;
-  return '<div class="info" id="raporBilgi" style="margin:-5px 0 9px">📋 Rapordaki ad: <span style="color:#9aa5b1">'+esc(r.a||'(raporda ad yok)')+'</span> · '+esc(raporAdresTxt(r))+(r.u?' · UAVT '+esc(r.u):'')+' <button type="button" class="x" style="font-size:12px" data-act="raporKaldir">bağı kaldır</button></div>';
+  return '<div class="info" id="raporBilgi" style="margin:-5px 0 9px">📋 Rapordaki ad: <span style="color:#9aa5b1">'+esc(r.a||'(raporda ad yok)')+'</span>'+(raporAdresYok(r)?'':' · '+esc(raporAdresTxt(r)))+(r.u?' · UAVT '+esc(r.u):'')+(r.ya?' · '+bfgfRozet(r.ya):'')+' <button type="button" class="x" style="font-size:12px" data-act="raporKaldir">bağı kaldır</button></div>';
 }
 function binaFields(ctx){
   const b=ctx.root.b;const il=ilceler();
@@ -1213,8 +1224,36 @@ function binaFields(ctx){
 function yoneticiFields(ctx){
   return '<div class="row">'+fInp(ctx,'b.yonetici.ad','Yönetici adı',{up:1})+fInp(ctx,'b.yonetici.tel','Yönetici telefonu',{type:'tel',ph:'+90(5xx) xxx xx xx'})+'</div><div class="aramasatir"><button type="button" class="aramabtn" data-ara="b.yonetici.tel" style="border:0;margin:0">📞 Yöneticiyi ara</button></div>'+
    fSel(ctx,'b.yonetici.izin','İletişim izni (kampanya/bilgilendirme)',IZIN)+
-   '<div class="row">'+fInp(ctx,'b.daireSayisi','Daire sayısı',{type:'number',num:1})+fSel(ctx,'b.altyapi','Altyapı durumu',ALTYAPI)+'</div>'+fSel(ctx,'b.binaDurumu','Bina durumu',BINADURUM)+
+   '<div class="row">'+fInp(ctx,'b.daireSayisi','Daire sayısı',{type:'number',num:1})+fSel(ctx,'b.altyapi','Altyapı durumu',ALTYAPI)+'</div><div id="rakipBox">'+rakipHtml(ctx)+'</div>'+fSel(ctx,'b.binaDurumu','Bina durumu',BINADURUM)+
    '<label class="fld" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-p="b.bilgilendirme" style="width:auto"'+(ctx.root.b.bilgilendirme?' checked':'')+'><span style="margin:0;font-size:14px;color:#1c2733">Bina bilgilendirmesi yapıldı</span></label>';
+}
+function bfgfRozet(y){y=bfgf(y);return y?'<span class="rz" style="margin:0;background:'+(y==='GF'?'#2e7d32':'#8d6e63')+'" title="'+(y==='GF'?'Greenfield':'Brownfield')+'">'+y+'</span>':'';}
+/* v1.6.0: rakip altyapısı alanı (form + bina düzenleme ortak). ctx.rakipYeni: "+ Ekle" kutusu açık mı */
+function rakipHtml(ctx){
+  const b=ctx.root.b,sec=rakipListe(b).map(trLower);
+  let h='<label class="fld" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-act="rakipVar" style="width:auto"'+(b.rakipVar?' checked':'')+'><span style="margin:0;font-size:14px;color:#1c2733">Rakip operatör altyapısı var</span></label>';
+  if(!b.rakipVar)return h;
+  const et=rakipEtiketleri(S.ayar,S.binalar);rakipListe(b).forEach(x=>{if(!et.some(y=>trLower(y)===trLower(x)))et.push(x);});
+  h+='<div class="chips" id="rakipChips">'+et.map(x=>'<button type="button" class="chip'+(sec.includes(trLower(x))?' on':'')+'" data-act="rakipEtiket" data-ad="'+esc(x)+'">'+esc(x)+'</button>').join('')+
+    (ctx.rakipYeni?'':'<button type="button" class="chip" data-act="rakipEkle">＋ Ekle</button>')+'</div>';
+  if(ctx.rakipYeni)h+='<div class="row" style="margin:-2px 0 9px;gap:6px"><input id="rakipYeniAd" placeholder="Operatör adı" autocapitalize="words" autocomplete="off" style="flex:2"><button type="button" class="btn sm" data-act="rakipEkleOk" style="flex:1">Ekle</button><button type="button" class="btn sm gray" data-act="rakipEkleVazgec" style="flex:1">Vazgeç</button></div>';
+  if(!sec.length)h+='<div class="info" style="margin:-4px 0 9px">Operatör seçilmezse kartta "Rakip altyapı: var" yazar.</div>';
+  return h;
+}
+async function rakipAct(ctx,act,ds,el,sonra){
+  const b=ctx.root.b;
+  if(act==='rakipVar'){const cb=el&&el.querySelector('input[data-act="rakipVar"]');b.rakipVar=cb?!!cb.checked:!b.rakipVar;if(!b.rakipVar)b.rakipAltyapi=[];else if(!Array.isArray(b.rakipAltyapi))b.rakipAltyapi=[];ctx.rakipYeni=false;}
+  if(act==='rakipEtiket'){const ad=rakipAdNorm(ds.ad);const l=rakipListe(b);const i=l.findIndex(x=>trLower(x)===trLower(ad));if(i>=0)l.splice(i,1);else l.push(ad);b.rakipAltyapi=l;}
+  if(act==='rakipEkle'){ctx.rakipYeni=true;}
+  if(act==='rakipEkleVazgec'){ctx.rakipYeni=false;}
+  if(act==='rakipEkleOk'){const inp=el&&el.querySelector('#rakipYeniAd');const ad=rakipAdNorm(inp&&inp.value);
+    if(!ad){toast('Operatör adını yazın');return;}
+    const var0=rakipEtiketleri(S.ayar,S.binalar).find(x=>trLower(x)===trLower(ad));const son=var0||ad;
+    if(!var0){S.ayar.rakipEtiketler=(S.ayar.rakipEtiketler||[]).concat([son]);await save();}
+    const l=rakipListe(b);if(!l.some(x=>trLower(x)===trLower(son)))l.push(son);b.rakipAltyapi=l;ctx.rakipYeni=false;}
+  const box=el&&el.querySelector('#rakipBox');if(box)box.innerHTML=rakipHtml(ctx);
+  if(ctx.rakipYeni){const i=el&&el.querySelector('#rakipYeniAd');if(i)try{i.focus();}catch(e){}}
+  if(sonra)sonra();
 }
 async function binaAct(ctx,act,ds,sh){
   const b=ctx.root.b;
@@ -1270,7 +1309,7 @@ function mapPicker(init,cb){
 /* ================= ZİYARET FORMU ================= */
 let D=null; // {z,b,edit,tmp,gpsDurum,orijinal}
 function yeniMusteri(){return {id:uid(),ad:'',tel:'',sonuc:'',urunler:[],mevcutOperator:'',taahhut:'',rakipBitis:'',takip:'',takipTamam:'',siparisNo:'',numaraYok:false,not:''};}
-function yeniBina(){const n=new Date().toISOString();return {id:uid(),ad:'',ilce:S.ayar.sonIlce||'',mahalle:S.ayar.sonMahalle||'',pin:null,yonetici:{ad:'',tel:'',izin:'sorulmadi'},daireSayisi:'',altyapi:'bilinmiyor',binaDurumu:'normal',bilgilendirme:false,olusturma:n,guncelleme:n,yeni:true};}
+function yeniBina(){const n=new Date().toISOString();return {id:uid(),ad:'',ilce:S.ayar.sonIlce||'',mahalle:S.ayar.sonMahalle||'',pin:null,yonetici:{ad:'',tel:'',izin:'sorulmadi'},daireSayisi:'',altyapi:'bilinmiyor',rakipVar:false,rakipAltyapi:[],binaDurumu:'normal',bilgilendirme:false,olusturma:n,guncelleme:n,yeni:true};}
 function yeniTaslak(bina){
   const now=new Date().toISOString();
   const b=bina?clone(bina):yeniBina();
@@ -1333,7 +1372,7 @@ function formHtml(ctx){
   (elle?fInp(ctx,'tmp.baslangicLocal','Ziyaret tarihi ve saati',{type:'datetime-local'})+'<div class="info">Sonradan girilen kayıtlar yönetici tarafında "geç kayıt" olarak görünür.</div>':''))+'</div>'+
   '<div class="card"><h3>Bina</h3><div id="yakin"></div><div class="row" style="margin-bottom:9px;gap:6px"><button type="button" class="btn sec sm" data-act="binaListe">📂 Kayıtlı bina seç</button><button type="button" class="btn sec sm" data-act="raporSec">📋 Rapordan seç</button></div>'+
   binaFields(ctx)+fInp(ctx,'z.giris','Giriş / Blok (isteğe bağlı)',{up:1,ph:'Örn. A Blok (yalnızca blok/giriş)'})+'<div class="warnbox" id="girisUyari" style="'+(telefonGibi(z.giris)?'':'display:none')+'">⚠ Giriş alanına telefon numarası yazmayın: bu alan karıştırılmadan gider. Not için Notlar alanını kullanın.</div>'+
-  (D.hizli?'':'<details'+((b.yonetici&&(b.yonetici.ad||b.yonetici.tel))||(b.binaDurumu&&b.binaDurumu!=='normal')?' open':'')+'><summary style="font-size:14px;color:var(--navy);font-weight:600;margin-bottom:8px">Bina ve yönetici bilgileri</summary>'+yoneticiFields(ctx)+'</details>')+'</div>'+
+  (D.hizli?'':'<details'+((b.yonetici&&(b.yonetici.ad||b.yonetici.tel))||(b.binaDurumu&&b.binaDurumu!=='normal')||b.rakipVar?' open':'')+'><summary style="font-size:14px;color:var(--navy);font-weight:600;margin-bottom:8px">Bina ve yönetici bilgileri</summary>'+yoneticiFields(ctx)+'</details>')+'</div>'+
   (D.hizli?'<div class="info">Hızlı Pin: konum, saat ve bina adı kaydedilir. Müşteri ve sonucu daha sonra <b>Bugün → Bekleyen kayıt</b> üzerinden tamamlayın; kart o zaman oluşur. 24 saatten uzun bekleyenler uyarı alır.</div>':'<div class="card"><h3>Müşteriler</h3>'+z.musteriler.map((m,i)=>musteriHtml(ctx,m,i)).join('')+'<button type="button" class="btn sec" data-act="musteriEkle">＋ Müşteri ekle</button><div class="info">Aynı girişteki müşteriler tek kartta alt alta yazılır.</div></div>'+
   '<div class="card"><h3>Ziyaret Sonuç / Aksiyon</h3><label class="fld"><span>Metin (otomatik hazırlanır, istersen düzenle)</span><textarea id="sonucTxt" data-p="z.sonucMetni">'+esc(z.sonucMetni)+'</textarea></label>'+
   (z.sonucElle?'<button type="button" class="btn sec sm" data-act="otomatik">↺ Otomatik metne dön</button>':'<label class="fld" style="margin-top:8px"><span>Ek bilgi (metnin altına eklenir)</span><textarea data-p="z.ekNot" style="min-height:56px">'+esc(z.ekNot)+'</textarea></label>')+'</div>'+
@@ -1371,6 +1410,7 @@ function formSheet(){
      const m=ds.i!=null?D.z.musteriler[+ds.i]:null;
      if(a==='kapat'){closeSheet(formSh);return;}
      if(a==='buradayim'||a==='haritadan'){await binaAct(ctx,a,ds,formSh);return;}
+     if(/^rakip/.test(a)){await rakipAct(ctx,a,ds,formSh.sheet,()=>{sonucYenile();taslakKaydet();});return;}
      if(a==='binaSec'){const b=S.binalar.find(x=>x.id===ds.id);if(b){D.b=clone(b);D.z.binaId=b.id;rerenderForm();taslakKaydet();}return;}
      if(a==='binaListe'){binaSecSheet(b=>{D.b=clone(b);D.z.binaId=b.id;rerenderForm();taslakKaydet();});return;}
      if(a==='raporSec'){raporSecSheet(D.b,x=>{raporUygula(x);rerenderForm();taslakKaydet();});return;}
@@ -1493,7 +1533,7 @@ async function raporYukle(file,sonra){
   toast(r.binalar.length+' kayıtlık rapor listesi yüklendi',3000);if(sonra)sonra();else render();return true;
 }
 function raporSecSheet(b,cb){
-  const st={il:'',m:'',s:'',q:''};
+  const st={il:'',m:'',s:'',q:'',ya:''};
   const sh=openSheet('',{cls:'full'});
   const ilk=()=>{const L=RAPOR.binalar;const ils=[...new Set(L.map(x=>x.il||''))];
     const il=(b&&b.ilce&&ils.includes(b.ilce))?b.ilce:ils.includes(S.ayar.sonIlce)?S.ayar.sonIlce:(ils.length===1?ils[0]:'');st.il=il;
@@ -1505,15 +1545,17 @@ function raporSecSheet(b,cb){
       sh.sheet.innerHTML=h;return;}
     const L=RAPOR.binalar,ils=[...new Set(L.map(x=>x.il||''))].sort((a,c)=>a.localeCompare(c,'tr'));
     const mahs=[...new Set(L.filter(x=>(x.il||'')===st.il).map(x=>x.m||''))].sort((a,c)=>a.localeCompare(c,'tr'));
-    const ms=L.filter(x=>(x.il||'')===st.il&&(x.m||'')===st.m);const soks=[...new Set(ms.map(x=>x.s||''))].sort((a,c)=>a.localeCompare(c,'tr',{numeric:true}));
+    const ms0=L.filter(x=>(x.il||'')===st.il&&(x.m||'')===st.m);const ms=st.ya?ms0.filter(x=>st.ya==='yok'?!bfgf(x):bfgf(x)===st.ya):ms0;const soks=[...new Set(ms.map(x=>x.s||RAPOR_SOKSUZ))].sort((a,c)=>(a===RAPOR_SOKSUZ?-1:c===RAPOR_SOKSUZ?1:a.localeCompare(c,'tr',{numeric:true})));if(st.s&&!soks.includes(st.s))st.s='';
     const opt=(v,arr,bos,lab)=>'<option value="">'+bos+'</option>'+arr.map(x=>'<option value="'+esc(x)+'"'+(x===v?' selected':'')+'>'+esc(lab?lab(x):(x||'(boş)'))+'</option>').join('');
     h+='<div class="info">'+esc(RAPOR.baslik||'Rapor listesi')+' · '+L.length+' kayıt'+(RAPOR.yukleme?' · yükleme '+fmtDate(RAPOR.yukleme):'')+'</div>'+
      '<div class="row"><label class="fld"><span>İlçe</span><select id="rsIl">'+opt(st.il,ils,'Seçin…')+'</select></label><label class="fld"><span>Mahalle</span><select id="rsM">'+opt(st.m,mahs,st.il!==''||ils.includes('')?'Seçin…':'Önce ilçe')+'</select></label></div>';
     if(st.m!==''||(st.il!==''&&mahs.length===1&&mahs[0]==='')){
-      h+='<label class="fld"><span>Sokak</span><select id="rsS">'+opt(st.s,soks,'Tüm sokaklar ('+ms.length+' kayıt)',x=>(x?(/^\d+$/.test(x)?x+' Sk':x):'(sokak yok)')+' · '+ms.filter(y=>(y.s||'')===x).length)+'</select></label>'+
+      h+='<label class="fld"><span>Sokak</span><select id="rsS">'+opt(st.s,soks,'Tüm sokaklar ('+ms.length+' kayıt)',x=>(x===RAPOR_SOKSUZ?'(sokak yok)':(/^\d+$/.test(x)?x+' Sk':x))+' · '+ms.filter(y=>(y.s||RAPOR_SOKSUZ)===x).length)+'</select></label>'+
        '<input id="rsQ" placeholder="Kapı no ya da ad ara…" value="'+esc(st.q)+'" style="margin-bottom:8px">';
-      const l=raporSuz(L,st.il,st.m,st.s,st.q);const gos=l.slice(0,150);
-      h+=gos.length?gos.map((x,i)=>{const bg=raporBagliBina(S.binalar,x);return '<div class="vi" data-act="pick" data-i="'+L.indexOf(x)+'"><div class="t">'+esc(raporAdresTxt(x))+'</div><div class="s"><span style="color:#9aa5b1">'+esc(x.a||(x.t==='y'?'Havai şebeke, kapı no yok':'(raporda ad yok)'))+'</span>'+(x.bbk?' · BBK '+x.bbk:'')+'</div>'+
+      {const yc={BF:0,GF:0,yok:0};ms0.forEach(x=>{yc[bfgf(x)||'yok']++;});
+       h+='<div class="chips" id="rsYa">'+[['','Tümü ('+ms0.length+')'],['BF','BF ('+yc.BF+')'],['GF','GF ('+yc.GF+')'],['yok','Bilgi yok ('+yc.yok+')']].map(o=>'<button type="button" class="chip'+(st.ya===o[0]?' on':'')+'" data-act="rsYa" data-v="'+o[0]+'" style="padding:5px 10px">'+o[1]+'</button>').join('')+'</div>';}
+      const l=raporSuz(L,st.il,st.m,st.s,st.q,st.ya);const gos=l.slice(0,150);
+      h+=gos.length?gos.map((x,i)=>{const bg=raporBagliBina(S.binalar,x);const ay=raporAdresYok(x),yb=bfgf(x);return '<div class="vi" data-act="pick" data-i="'+L.indexOf(x)+'"><div class="t">'+esc(raporBaslik(x))+(yb?' '+bfgfRozet(yb):'')+'</div><div class="s">'+(ay?'':'<span style="color:#9aa5b1">'+esc(x.a||(x.t==='y'?'Havai şebeke, kapı no yok':'(raporda ad yok)'))+'</span>')+(x.bbk?(ay?'':' · ')+'BBK '+x.bbk:'')+(ay?(x.bbk?' · ':'')+'adres yok':'')+'</div>'+
         (x.zd?'<span class="rz" style="background:'+(x.zd==='k'?'var(--ok)':'#8a95a1')+'">✓ '+(x.zd==='k'?'ziyaret':x.zd==='t'?'ziyaret (tahmin)':'sokakta ziyaret')+(x.zs?' '+fmtDate(x.zs+'T12:00:00'):'')+'</span>':'')+(bg?'<span class="rz" style="background:#5b6fb5">📌 Kayıtlı: '+esc(bg.ad||'')+'</span>':'')+'</div>';}).join('')+(l.length>gos.length?'<div class="info">'+gos.length+' / '+l.length+' gösteriliyor; sokak seçin ya da arayın.</div>':''):'<div class="empty">Kayıt yok. Listede yoksa kapatıp bina adını elle yazın.</div>';
     }else h+='<div class="empty">İlçe ve mahalle seçin.</div>';
     h+='</div>';sh.sheet.innerHTML=h;
@@ -1527,6 +1569,7 @@ function raporSecSheet(b,cb){
   sh.sheet.addEventListener('input',e=>{if(e.target.id==='rsQ'){st.q=e.target.value;const pos=e.target.selectionStart;draw();const n=$('#rsQ',sh.sheet);if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(x){}}}});
   sh.sheet.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;
     if(a.dataset.act==='kapat')closeSheet(sh);
+    if(a.dataset.act==='rsYa'){st.ya=a.dataset.v||'';draw();return;}
     if(a.dataset.act==='yukle'){const f=$('#raporFile2',sh.sheet);if(f)f.click();}
     if(a.dataset.act==='pick'){const x=RAPOR.binalar[+a.dataset.i];closeSheet(sh);if(x)cb(x);}});
 }
@@ -1927,7 +1970,7 @@ function initBinaMap(){
 function binaDetay(id){
   const b=S.binalar.find(x=>x.id===id);if(!b)return;
   const zs=S.ziyaretler.filter(z=>z.binaId===id&&!z.iptal).sort((a,c)=>new Date(c.baslangic.zaman)-new Date(a.baslangic.zaman));
-  const sh=openSheet('<h3 style="margin:0 0 6px;color:var(--navy)">'+esc(b.ad)+'</h3><div class="kv"><span>İlçe / Mahalle</span><span>'+esc([b.ilce,b.mahalle].filter(Boolean).join(' / ')||'—')+'</span></div>'+(b.rapor?'<div class="kv"><span>Rapor</span><span>'+esc(raporAdresTxt(b.rapor))+(b.rapor.u?' · UAVT '+esc(b.rapor.u):'')+'</span></div>':'')+devirHtml(b)+'<div class="kv"><span>Yönetici</span><span>'+esc(b.yonetici.ad||'—')+'</span></div><div class="kv"><span>Telefon</span><span>'+(b.yonetici.tel?'<a class="tel" href="'+esc(telHref(b.yonetici.tel))+'">'+esc(telFmt(b.yonetici.tel))+'</a> <a class="aramabtn" href="'+esc(telHref(b.yonetici.tel))+'">📞 Ara</a>':'—')+'</span></div><div class="kv"><span>İletişim izni</span><span>'+esc(label(IZIN,b.yonetici.izin))+'</span></div><div class="kv"><span>Daire sayısı</span><span>'+esc(b.daireSayisi||'—')+'</span></div><div class="kv"><span>Altyapı</span><span>'+esc(label(ALTYAPI,b.altyapi))+'</span></div><div class="kv"><span>Bina durumu</span><span>'+esc(label(BINADURUM,bd(b)))+'</span></div><div class="kv"><span>Bilgilendirme</span><span>'+(b.bilgilendirme?'Yapıldı':'Yapılmadı')+'</span></div><div class="kv"><span>Ziyaret ('+SAKLAMA_GUN+' gün)</span><span>'+zs.length+(zs.length?' · son '+fmtDate(zs[0].baslangic.zaman):'')+'</span></div>'+
+  const sh=openSheet('<h3 style="margin:0 0 6px;color:var(--navy)">'+esc(b.ad)+'</h3><div class="kv"><span>İlçe / Mahalle</span><span>'+esc([b.ilce,b.mahalle].filter(Boolean).join(' / ')||'—')+'</span></div>'+(b.rapor?'<div class="kv"><span>Rapor</span><span>'+esc(raporAdresYok(b.rapor)?(b.rapor.a||'adres yok'):raporAdresTxt(b.rapor))+(b.rapor.u?' · UAVT '+esc(b.rapor.u):'')+(b.rapor.ya?' '+bfgfRozet(b.rapor.ya):'')+'</span></div>':'')+devirHtml(b)+'<div class="kv"><span>Yönetici</span><span>'+esc(b.yonetici.ad||'—')+'</span></div><div class="kv"><span>Telefon</span><span>'+(b.yonetici.tel?'<a class="tel" href="'+esc(telHref(b.yonetici.tel))+'">'+esc(telFmt(b.yonetici.tel))+'</a> <a class="aramabtn" href="'+esc(telHref(b.yonetici.tel))+'">📞 Ara</a>':'—')+'</span></div><div class="kv"><span>İletişim izni</span><span>'+esc(label(IZIN,b.yonetici.izin))+'</span></div><div class="kv"><span>Daire sayısı</span><span>'+esc(b.daireSayisi||'—')+'</span></div><div class="kv"><span>Altyapı</span><span>'+esc(label(ALTYAPI,b.altyapi))+'</span></div><div class="kv"><span>Rakip altyapı</span><span>'+(b.rakipVar?esc(rakipListe(b).join(', ')||'var'):'Yok')+'</span></div><div class="kv"><span>Bina durumu</span><span>'+esc(label(BINADURUM,bd(b)))+'</span></div><div class="kv"><span>Bilgilendirme</span><span>'+(b.bilgilendirme?'Yapıldı':'Yapılmadı')+'</span></div><div class="kv"><span>Ziyaret ('+SAKLAMA_GUN+' gün)</span><span>'+zs.length+(zs.length?' · son '+fmtDate(zs[0].baslangic.zaman):'')+'</span></div>'+
    '<div class="row" style="margin-top:10px"><button class="btn" data-act="yeniz">Yeni ziyaret</button><button class="btn sec" data-act="duz">Düzenle</button></div>');
   attachBinder(sh.sheet,{root:{},act:a=>{if(a==='yeniz'){closeSheet(sh);formAc(false,b);}if(a==='duz'){closeSheet(sh);binaDuzenle(id);}}});
 }
@@ -1939,6 +1982,7 @@ function binaDuzenle(id){
   ctx.onChange=(p)=>binaOnChange(ctx,p,sh);
   ctx.act=async(a,ds)=>{
     if(a==='buradayim'||a==='haritadan')return binaAct(ctx,a,ds,sh);
+    if(/^rakip/.test(a))return rakipAct(ctx,a,ds,sh.sheet);
     if(a==='vazgec')closeSheet(sh);
     if(a==='kaydet'){const nb=ctx.root.b;if(!nb.ad.trim()||!nb.ilce.trim()){toast('Bina adı ve ilçe gerekli');return;}if(nb.ilce===ILCE_TM_DISI)nb.mahalle='';nb.ad=nb.ad.replace(/\s+/g,' ').trim();nb.guncelleme=new Date().toISOString();const i=S.binalar.findIndex(x=>x.id===id);S.binalar[i]=nb;await save();closeSheet(sh);render();toast('Bina güncellendi');}
   };
